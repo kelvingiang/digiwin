@@ -165,6 +165,228 @@ class PostViewHelper
     }
 
     /**
+     * [2026-11-27] - @author: Kelvin - Ánh xạ slug trang danh mục chuẩn và URL thực tế của từng module cho Breadcrumb
+     *
+     * @return array{slug: string, label: string, url: string}
+     */
+    private static function resolveModulePageData(?string $pageSlug, string $postType): array
+    {
+        $postTypeDefaultPage = [
+            'post'        => 'news',
+            'casestudies' => 'cases',
+            'solutions'   => 'solution',
+            'resources'   => 'resource',
+            'active'      => 'activities',
+            'services'    => 'service',
+            'industries'  => 'industries',
+            'joinus'      => 'join-digiwin',
+        ];
+
+        $rawSlug = trim((string) ($pageSlug ?: ($postTypeDefaultPage[$postType] ?? '')));
+        if ($rawSlug === '') {
+            return ['slug' => '', 'label' => '', 'url' => ''];
+        }
+
+        $candidateMap = [
+            'service'    => ['service', 'services'],
+            'services'   => ['service', 'services'],
+            'industry'   => ['industries', 'industry'],
+            'industries' => ['industries', 'industry'],
+            'solution'   => ['solution', 'solutions'],
+            'solutions'  => ['solution', 'solutions'],
+            'resource'   => ['resource', 'resources'],
+            'resources'  => ['resource', 'resources'],
+        ];
+
+        $candidates   = $candidateMap[$rawSlug] ?? [$rawSlug];
+        $resolvedSlug = $rawSlug;
+        $resolvedId   = 0;
+        $resolvedUrl  = '';
+
+        foreach ($candidates as $candidate) {
+            $pageObj = get_page_by_path($candidate);
+            if ($pageObj instanceof \WP_Post && $pageObj->post_status === 'publish') {
+                $resolvedSlug = (string) $pageObj->post_name;
+                $resolvedId   = (int) $pageObj->ID;
+                $resolvedUrl  = (string) get_permalink($pageObj);
+                break;
+            }
+        }
+
+        if ($resolvedUrl === '') {
+            $resolvedUrl = home_url(user_trailingslashit($resolvedSlug));
+        }
+
+        return [
+            'slug'  => $resolvedSlug,
+            'label' => SeoHelper::getTranslatedPageTitle($resolvedSlug, $resolvedId),
+            'url'   => $resolvedUrl,
+        ];
+    }
+
+    /**
+     * [2026-11-27] - @author: Kelvin - Lấy chuỗi danh mục phân cấp (cha -> con) đã chuẩn hóa ngôn ngữ cho Breadcrumb bài viết
+     *
+     * @return array<int, array{label: string, url: string}>
+     */
+    private static function resolveBreadcrumbTerms(int $postId, string $taxonomy, string $pageSlug, string $lang): array
+    {
+        if ($taxonomy === '' || !taxonomy_exists($taxonomy)) {
+            return [];
+        }
+
+        $terms = wp_get_object_terms($postId, $taxonomy, [
+            'orderby' => 'term_id',
+            'order'   => 'ASC',
+        ]);
+
+        if (empty($terms) || is_wp_error($terms)) {
+            return [];
+        }
+
+        $primaryTerm = $terms[0];
+        foreach ($terms as $candidateTerm) {
+            if ($candidateTerm instanceof WP_Term && get_term_meta($candidateTerm->term_id, 'term_lang', true) === $lang) {
+                $primaryTerm = $candidateTerm;
+                break;
+            }
+        }
+
+        if (!($primaryTerm instanceof WP_Term)) {
+            return [];
+        }
+
+        if ($taxonomy !== 'category') {
+            $translatedTerm = LanguageHelper::getTranslatedTerm($primaryTerm, $lang, $taxonomy);
+            if ($translatedTerm instanceof WP_Term) {
+                $primaryTerm = $translatedTerm;
+            }
+        }
+
+        $termChain = [];
+        $visited   = [];
+        $cursor    = $primaryTerm;
+        $depth     = 0;
+
+        while ($cursor instanceof WP_Term && !isset($visited[$cursor->term_id]) && $depth < 4) {
+            $visited[$cursor->term_id] = true;
+            array_unshift($termChain, $cursor);
+            $depth++;
+
+            if ((int) $cursor->parent > 0) {
+                $parentTerm = get_term((int) $cursor->parent, $taxonomy);
+                $cursor     = ($parentTerm instanceof WP_Term && !is_wp_error($parentTerm)) ? $parentTerm : null;
+            } else {
+                $cursor = null;
+            }
+        }
+
+        $items = [];
+        foreach ($termChain as $term) {
+            $metaLang  = get_term_meta($term->term_id, 'term_lang', true);
+            $option    = get_option('option_' . $taxonomy . '_' . $term->term_id, []);
+            $optionArr = is_array($option) ? $option : [];
+            $termName  = !empty($metaLang) ? (string) $term->name : (string) ($optionArr['cate_' . $lang] ?? $term->name);
+
+            if ($taxonomy === 'category') {
+                $termLink = get_term_link($term);
+                $termUrl  = (!is_wp_error($termLink) && !empty($termLink)) ? (string) $termLink : '';
+            } else {
+                $termUrl = $pageSlug !== '' ? SeoHelper::buildCatePageUrl($pageSlug, (string) $term->slug) : '';
+            }
+
+            if ($termName !== '') {
+                $items[] = [
+                    'label' => wp_strip_all_tags($termName),
+                    'url'   => $termUrl,
+                ];
+            }
+        }
+
+        return $items;
+    }
+
+    /**
+     * [2026-11-27] - @author: Kelvin - Chuẩn bị dữ liệu Breadcrumb (Home > Page > Category > Title) cho các trang Single
+     *
+     * @return array{items: array<int, array{label: string, url: string, is_current: bool}>}
+     */
+    public static function prepareBreadcrumbData(?string $pageSlug = null, ?string $taxonomy = null): array
+    {
+        if (!is_singular()) {
+            return ['items' => []];
+        }
+
+        $postId = (int) (get_queried_object_id() ?: get_the_ID());
+        if ($postId <= 0) {
+            return ['items' => []];
+        }
+
+        $lang     = LanguageHelper::getLang();
+        $postType = (string) get_post_type($postId);
+
+        $defaultTaxMap = [
+            'post'        => 'category',
+            'casestudies' => 'casestudies_category',
+            'solutions'   => 'solutions_category',
+            'resources'   => 'resources_category',
+            'active'      => 'active_category',
+            'services'    => 'services_category',
+            'industries'  => 'industries_category',
+            'joinus'      => 'joinus_category',
+        ];
+        $resolvedTax = ($taxonomy !== null && $taxonomy !== '') ? $taxonomy : ($defaultTaxMap[$postType] ?? '');
+
+        $items = [
+            [
+                'label'      => wp_strip_all_tags(__('Home Page', 'dgw')),
+                'url'        => home_url('/'),
+                'is_current' => false,
+            ],
+        ];
+
+        $pageData = self::resolveModulePageData($pageSlug, $postType);
+        if ($pageData['label'] !== '' && $pageData['url'] !== '') {
+            $items[] = [
+                'label'      => $pageData['label'],
+                'url'        => $pageData['url'],
+                'is_current' => false,
+            ];
+        }
+
+        $termPageSlug = $pageData['slug'] !== '' ? $pageData['slug'] : (string) $pageSlug;
+        foreach (self::resolveBreadcrumbTerms($postId, $resolvedTax, $termPageSlug, $lang) as $termItem) {
+            $items[] = [
+                'label'      => $termItem['label'],
+                'url'        => $termItem['url'],
+                'is_current' => false,
+            ];
+        }
+
+        $postTitle = trim(wp_strip_all_tags((string) get_the_title($postId)));
+        if ($postTitle !== '' && $postTitle !== '...') {
+            $items[] = [
+                'label'      => $postTitle,
+                'url'        => (string) get_permalink($postId),
+                'is_current' => true,
+            ];
+        }
+
+        return ['items' => $items];
+    }
+
+    /**
+     * [2026-11-27] - @author: Kelvin - Render thanh điều hướng Breadcrumb qua View templates/breadcrumb.php chuẩn MVC
+     */
+    public static function renderBreadcrumb(?string $pageSlug = null, ?string $taxonomy = null): void
+    {
+        $data = self::prepareBreadcrumbData($pageSlug, $taxonomy);
+        if (!empty($data['items'])) {
+            get_template_part('templates/breadcrumb', null, $data);
+        }
+    }
+
+    /**
      * [2026-11-19] - @author: Kelvin - Chuẩn bị dữ liệu và render submenu điều hướng qua templates/menu-sub.php
      */
     public static function renderMenuSub(string $taxonomy, string $page): void

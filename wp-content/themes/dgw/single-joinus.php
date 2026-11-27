@@ -14,6 +14,10 @@ get_header(); ?>
         menuSub($menu_category, $menu_page);
         ?>
     </div>
+    <?php
+    // [2026-11-27] - @author: Kelvin - Hiển thị thanh điều hướng Breadcrumb chuẩn SEO
+    dgw_breadcrumb($menu_page, $menu_category);
+    ?>
     <div id="single-two-row">
         <div class="single-content">
             <?php if (have_posts()) : while (have_posts()) : the_post(); ?>

@@ -686,6 +686,14 @@ if (!function_exists('menuSub')) {
     }
 }
 
+if (!function_exists('dgw_breadcrumb')) {
+    // [2026-11-27] - @author: Kelvin - Wrapper tương thích cho PostViewHelper::renderBreadcrumb() trên các trang single
+    function dgw_breadcrumb(?string $page_slug = null, ?string $taxonomy = null): void
+    {
+        PostViewHelper::renderBreadcrumb($page_slug, $taxonomy);
+    }
+}
+
 if (!function_exists('menuSide')) {
     function menuSide(string $cate, string $page): void
     {

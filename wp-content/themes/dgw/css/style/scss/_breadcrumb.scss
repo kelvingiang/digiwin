@@ -1,0 +1,98 @@
+// [2026-11-27]: Style thanh điều hướng Breadcrumb trên các trang Single theo chuẩn BEM và đồng bộ giao diện menu-sub
+@use "define" as *;
+@use "responsive" as *;
+
+.dgw-breadcrumb {
+    margin: -0.75rem 0.5rem 1rem;
+    padding: 0.65rem 1rem;
+    background-color: #f8fafc93;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+
+    @include Respond(md) {
+        margin: -0.5rem 0.25rem 1.25rem;
+        padding: 0.55rem 0.85rem;
+    }
+
+    @include Respond(sm) {
+        margin: -0.25rem 0 1rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+.dgw-breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.45rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+
+    @include Respond(sm) {
+        font-size: 0.84rem;
+        gap: 0.25rem 0.35rem;
+    }
+}
+
+.dgw-breadcrumb__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    max-width: 100%;
+
+    @include Respond(sm) {
+        gap: 0.35rem;
+    }
+
+    &--current {
+        flex: 1 1 auto;
+    }
+}
+
+.dgw-breadcrumb__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: $Color_main_menu_link;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: $Color_main_menu_link_hover;
+        text-decoration:none;
+        font-weight: 500;
+        // text-underline-offset: 3px;
+    }
+}
+
+.dgw-breadcrumb__icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin-top: -1px;
+}
+
+.dgw-breadcrumb__sep {
+    display: inline-flex;
+    align-items: center;
+    color: #94a3b8;
+    flex-shrink: 0;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        display: block;
+    }
+}
+
+.dgw-breadcrumb__current {
+    color: #475569;
+    font-weight: 600;
+    word-break: break-word;
+}

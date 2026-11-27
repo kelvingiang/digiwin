@@ -1,9 +1,15 @@
-<!-- [2026-06-30]: Thêm khối Thống kê con số (Animated Counter) -->
+ <!-- [2026-06-30]: Thêm khối Thống kê con số (Animated Counter) -->
 <?php
 // [25/11/2026] - Đọc số liệu thống kê qua CompanyInfoModel có Transient Cache
-$count_year     = \DGW\Models\CompanyInfoModel::get('_info_years_experience');
-$count_project  = \DGW\Models\CompanyInfoModel::get('_info_project_clients');
-$count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
+// [2026-11-27] - @author: Kelvin - Render sẵn giá trị cuối cùng trong HTML (SSR) chuẩn SEO/chống CLS, sau đó JS mới chạy hiệu ứng đếm từ 0 khi cuộn tới
+$parse_count_target = static function ($raw_value): int {
+    $digits = preg_replace('/\D+/', '', (string) $raw_value);
+    return $digits !== '' ? (int) $digits : 0;
+};
+
+$count_year     = $parse_count_target(\DGW\Models\CompanyInfoModel::get('_info_years_experience'));
+$count_project  = $parse_count_target(\DGW\Models\CompanyInfoModel::get('_info_project_clients'));
+$count_solution = $parse_count_target(\DGW\Models\CompanyInfoModel::get('_info_product_solution'));
 ?>
 <div class="home-count-section">
     <div class="container mx-auto">
@@ -19,7 +25,7 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
                         </svg>
                     </div>
                     <div class="count-number-wrapper">
-                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_year); ?>">0</span>
+                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_year); ?>"><?php echo esc_html(number_format($count_year)); ?></span>
                         <span class="count-plus">+</span>
                     </div>
                     <div class="count-label">
@@ -39,7 +45,7 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
                         </svg>
                     </div>
                     <div class="count-number-wrapper">
-                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_project); ?>">0</span>
+                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_project); ?>"><?php echo esc_html(number_format($count_project)); ?></span>
                         <span class="count-plus">+</span>
                     </div>
                     <div class="count-label"><?php echo esc_html__('Projects & Clients', 'dgw'); ?></div>
@@ -56,7 +62,7 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
                         </svg>
                     </div>
                     <div class="count-number-wrapper">
-                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_solution); ?>">0</span>
+                        <span class="count-number" data-target="<?php echo esc_attr((string) $count_solution); ?>"><?php echo esc_html(number_format($count_solution)); ?></span>
                         <span class="count-plus">+</span>
                     </div>
                     <div class="count-label"><?php echo esc_html__('Product Solutions', 'dgw'); ?></div>
@@ -70,11 +76,24 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         // [2026-07-08] Tối ưu hóa để hiệu ứng mượt hơn, sử dụng requestAnimationFrame và easing function
+        // [2026-11-27] Giữ nguyên giá trị SEO trong HTML ban đầu, khóa minWidth chống CLS và chạy từ 0 -> target khi vào viewport
         const runCounter = (counter) => {
-            const target = +counter.getAttribute('data-target');
+            const target = Number(counter.getAttribute('data-target') || 0);
+            if (!Number.isFinite(target) || target <= 0 || prefersReducedMotion) {
+                return;
+            }
+
+            const initialWidth = counter.offsetWidth;
+            if (initialWidth > 0) {
+                counter.style.minWidth = initialWidth + 'px';
+            }
+
             const duration = 2000; // Tổng thời gian chạy số (miligiây)
             let startTime = null;
+            counter.textContent = '0';
 
             const step = (currentTime) => {
                 if (!startTime) {
@@ -82,19 +101,18 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
                 }
 
                 const progress = Math.min((currentTime - startTime) / duration, 1);
-                
+
                 // Áp dụng hiệu ứng ease-out để số chạy chậm dần về cuối, tạo cảm giác mượt hơn
                 const easeOutProgress = 1 - Math.pow(1 - progress, 3);
                 const currentNumber = Math.floor(easeOutProgress * target);
 
-                counter.innerText = currentNumber.toLocaleString();
+                counter.textContent = currentNumber.toLocaleString('en-US');
 
                 if (progress < 1) {
-                    // Sử dụng requestAnimationFrame thay cho setTimeout để animation khớp với tần số làm tươi của màn hình
                     requestAnimationFrame(step);
                 } else {
-                    // Đảm bảo số cuối cùng chính xác và có định dạng
-                    counter.innerText = target.toLocaleString();
+                    counter.textContent = target.toLocaleString('en-US');
+                    counter.style.minWidth = '';
                 }
             };
 
@@ -111,10 +129,8 @@ $count_solution = \DGW\Models\CompanyInfoModel::get('_info_product_solution');
         const counterObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    // Lấy tất cả các counter trong section này và chạy
                     const countersInSec = entry.target.querySelectorAll('.count-number');
                     countersInSec.forEach(c => runCounter(c));
-                    // Ngừng quan sát sau khi đã chạy (chỉ chạy 1 lần)
                     observer.unobserve(entry.target);
                 }
             });
