@@ -6,29 +6,7 @@ if (!ob_get_level()) {
     ob_start();
 }
 
-// [22/10/2026] - Khởi tạo session an toàn, kiểm tra headers_sent() để tránh cảnh báo headers already sent trên hosting
-add_action('init', function() {
-    // [05/11/2026] - Bo qua session o cac tien trinh ngam (Cron, REST API, CLI) khong can session
-    if (
-        (function_exists('wp_doing_cron') && wp_doing_cron()) ||
-        (defined('DOING_CRON') && DOING_CRON) ||
-        (defined('REST_REQUEST') && REST_REQUEST) ||
-        (defined('WP_CLI') && WP_CLI)
-    ) {
-        return;
-    }
-    if (session_status() === PHP_SESSION_NONE) {
-        if (!headers_sent($file, $line)) {
-            session_start();
-        } else {
-            // Ghi log để định vị chính xác file/dòng gây flush headers nếu đang bật WP_DEBUG
-            // [05/11/2026] - Chi log khi co file va line cu the gay flush, tranh log rac khi server flush/redirect (line 0)
-            if (defined('WP_DEBUG') && WP_DEBUG && !empty($file) && $line > 0) {
-                error_log(sprintf('[Theme Session] Headers already sent in %s on line %d. Session start skipped.', $file, $line));
-            }
-        }
-    }
-}, 1); // Độ ưu tiên là 1 để chạy sớm nhất có thể
+// [2026-11-26] - @author: Kelvin - Gỡ bỏ session_start() toàn cục trên init để tránh PHP tự bơm header "Cache-Control: no-store, no-cache" và cookie PHPSESSID làm vô hiệu hóa LiteSpeed Page Cache & BFCache (tối ưu TTFB/SEO)
 
 // [19/10/2026] - Khắc phục cảnh báo Permissions Policy "unload is not allowed in this document" trên Chrome 115+
 add_action('send_headers', function () {

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace DGW\Core;
 
+use DGW\Services\MathCaptchaService;
+
 if (!defined('ABSPATH')) {
     exit;
 }
@@ -49,30 +51,23 @@ class CommentHandler
     /**
      * [18/11/2026] - Kiểm tra kết quả captcha toán học khi gửi bình luận
      * [25/11/2026] - Chặn bypass khi thiếu session captcha, kiểm tra input số hợp lệ và hủy captcha sau khi dùng
+     * [2026-11-26] - @author: Kelvin - Chuyển sang xác thực stateless qua MathCaptchaService (không dùng session_start) để tương thích LiteSpeed Cache
      */
     public static function validateMathCaptcha(array $comment): array
     {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
-        }
-
         $rawAnswer = isset($_POST['math_answer']) ? trim((string) wp_unslash($_POST['math_answer'])) : '';
         if ($rawAnswer === '' || !is_numeric($rawAnswer)) {
             wp_die('請回答驗證題');
         }
 
-        if (!isset($_SESSION['comment_captcha_answer'])) {
+        $token = isset($_POST['math_captcha_token']) ? sanitize_text_field(wp_unslash((string) $_POST['math_captcha_token'])) : '';
+        if ($token === '') {
             wp_die('驗證碼已過期，請重新整理頁面。');
         }
 
-        $userAns = (int) $rawAnswer;
-        $realAns = (int) $_SESSION['comment_captcha_answer'];
-
-        if ($userAns !== $realAns) {
+        if (!MathCaptchaService::verify($token, $rawAnswer)) {
             wp_die('計算題錯誤！請重新填寫。');
         }
-
-        unset($_SESSION['comment_captcha_answer'], $_SESSION['comment_captcha_question']);
 
         return $comment;
     }

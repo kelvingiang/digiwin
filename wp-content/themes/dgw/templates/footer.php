@@ -119,12 +119,12 @@ $dgw_footer_part_rendered = true;
                            [
                                'label' => __('Smart Warehouse (WMS)', 'dgw'),
                                'vn'    => home_url('/solutions/cate/manufacture_cn/he-thong-logistics-thong-minh/'),
-                               'cn'    => home_url('/solution/cate/issue_cn/'),
+                               'cn'    => home_url('/solutions/cate/manufacture_cn/數智工廠整合方案/#WMS'),
                            ],
                            [
                                'label' => __('Digital Transformation in the Plastics Industry', 'dgw'),
                                'vn'    => home_url('/industries/plasticrubber_vn/'),
-                               'cn'    => home_url('/industries/塑膠製品業/'),
+                               'cn'    => home_url('/industries/plasticrubber_cn/'),
                            ],
                            [
                                'label' => __('Case Studies', 'dgw'),

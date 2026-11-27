@@ -95,20 +95,23 @@ class LogoModel extends BaseCustomTableModel
     /**
      * [18/11/2026] - Chuyển logo vào/ra thùng rác dùng prepared statement cho danh sách ID
      * [2026-11-19] - @author: Kelvin - Sử dụng helper bulkUpdateByIds() từ BaseCustomTableModel
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả checkbox bulk action ID[] của WP_List_Table
      */
     public function toTrash($arrData = [], $options = [])
     {
         $trash = ($options === 'trash') ? 1 : 0;
-        $this->bulkUpdateByIds($this->table, ['trash' => $trash], ['%d'], $arrData['id'] ?? null);
+        $ids   = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
+        $this->bulkUpdateByIds($this->table, ['trash' => $trash], ['%d'], $ids);
         delete_transient('dgw_home_cases_logos');
     }
 
     /**
      * [2026-11-20] - @author: Kelvin - Xóa vĩnh viễn logo kèm xóa file ảnh vật lý trên ổ đĩa và làm mới cache trang chủ
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả checkbox bulk action ID[] của WP_List_Table
      */
     public function toDelete($arrData = [], $options = [])
     {
-        $ids = $this->normalizeIds($arrData['id'] ?? null);
+        $ids = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
         if (empty($ids)) {
             return;
         }

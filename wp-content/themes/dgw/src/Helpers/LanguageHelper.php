@@ -451,10 +451,6 @@ class LanguageHelper
                 );
             }
 
-            if (session_status() === PHP_SESSION_ACTIVE || !empty($_SESSION)) {
-                $_SESSION['languages'] = $targetLang;
-            }
-
             $localeMap    = self::getSupportedLocalesMap();
             $targetLocale = $localeMap[$targetLang]['wp_locale'] ?? 'vi_VN';
             if ($targetLocale === 'zh_CN' && !self::hasSimplifiedChineseLocale()) {

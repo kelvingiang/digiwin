@@ -53,10 +53,8 @@ class LoadMoreAjax
             wp_send_json_error(['status' => 'error', 'message' => 'Invalid taxonomy'], 400);
         }
 
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
-        }
-        $lang = function_exists('dgw_get_lang') ? (string) dgw_get_lang() : (string) ($_SESSION['languages'] ?? 'vn');
+        // [2026-11-26] - @author: Kelvin - Đọc ngôn ngữ qua dgw_get_lang() (cookie site_lang), bỏ session_start() để tránh header no-cache
+        $lang = function_exists('dgw_get_lang') ? (string) dgw_get_lang() : 'vn';
 
         $wpQuery  = CustomPostModel::get_load_more_posts($postType, $cateId, $cate, $count, $lastId, $lang);
         $html     = self::renderQueryTemplates($wpQuery, $lastId, 'templates/post-item');

@@ -324,26 +324,29 @@ class MemberDownloadModel extends BaseCustomTableModel
     /**
      * [18/11/2026] - Chuyển bản ghi vào/ra thùng rác dùng prepared statement cho danh sách ID
      * [2026-11-19] - @author: Kelvin - Dùng helper bulkUpdateByIds() thay thế global $wpdb
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả checkbox bulk action ID[] của WP_List_Table
      */
     public function toTrash($arrData = [], $options = [])
     {
         $trash  = ($options === 'trash') ? 1 : 0;
         $status = ($trash === 1) ? 0 : 1;
+        $ids    = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
 
         $this->bulkUpdateByIds(
             $this->_table_registry,
             ['trash' => $trash, 'status' => $status],
             ['%d', '%d'],
-            $arrData['id'] ?? null
+            $ids
         );
     }
 
     /**
      * [2026-11-20] - @author: Kelvin - Xóa vĩnh viễn thành viên và dọn sạch bản ghi liên quan trong bảng download_detail
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả checkbox bulk action ID[] của WP_List_Table
      */
     public function toDelete($arrData = [], $options = [])
     {
-        $ids = $this->normalizeIds($arrData['id'] ?? null);
+        $ids = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
         if (empty($ids)) {
             return;
         }

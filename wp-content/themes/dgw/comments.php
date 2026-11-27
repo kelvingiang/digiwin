@@ -92,58 +92,35 @@
             // (Tùy chọn) Thêm thuộc tính readonly để user không tự sửa được tên/email nếu đã đăng nhập
             $is_readonly   = 'readonly style="background-color: #f5f5f5;"';
         }
-        // 產生隨機混合題（加減乘）
-        $a = rand(1, 10);
-        $b = rand(1, 10);
-
-        // 隨機選擇運算符號
-        // $ops = ['+', '-', '×'];
-        // $op = $ops[array_rand($ops)];
-        // chi ap dụng 1 phép cộng 
-        $op = '+';
-        // 計算答案
-        switch ($op) {
-            case '+':
-                $ans = $a + $b;
-                break;
-            case '-':
-                $ans = $a - $b;
-                break;
-            case '×':
-                $ans = $a * $b;
-                break;
-        }
-
-        // 存進 Session 給後端驗證
-        $_SESSION['comment_captcha_answer'] = $ans;
-        $_SESSION['comment_captcha_question'] = "{$a} {$op} {$b}";
-
-        // 題目文字
-        $question = "{$a} {$op} {$b}";
+        // [2026-11-26] - @author: Kelvin - Sinh captcha toán học stateless (HMAC token) thay vì lưu $_SESSION để không chặn LiteSpeed Page Cache
+        $captcha       = \DGW\Services\MathCaptchaService::generate();
+        $question      = $captcha['question'];
+        $captcha_token = $captcha['token'];
 
         //======================================================================================================
         // 自訂欄位
         $fields = array(
             'author' => '<div class="form-row">
-                    <label for="author"> ' . __('Your Name', 'dgw') . ' <span class="required">*</span></label>
-                    <input id="author" name="author" type="text" value="' . $default_name . '"   size="30" ' . $is_readonly . ' required />
+                    <label for="author"> ' . esc_html__('Your Name', 'dgw') . ' <span class="required">*</span></label>
+                    <input id="author" name="author" type="text" value="' . esc_attr($default_name) . '"   size="30" ' . $is_readonly . ' required />
                  </div>',
             'email' => '<div class="form-row">
-                    <label for="email">' . __('Your E-mail', 'dgw') . ' <span class="required">*</span></label>
-                    <input id="email" name="email" type="email" value="' . $default_email . '" size="30" ' . $is_readonly . ' required />
+                    <label for="email">' . esc_html__('Your E-mail', 'dgw') . ' <span class="required">*</span></label>
+                    <input id="email" name="email" type="email" value="' . esc_attr($default_email) . '" size="30" ' . $is_readonly . ' required />
                  </div>',
         );
 
         // 留言欄位
         $comment_field = '<div class="form-row-comment">
-                      <label for="comment">' . __('Comment Content', 'dgw') . ' <span class="required">*</span></label>
+                      <label for="comment">' . esc_html__('Comment Content', 'dgw') . ' <span class="required">*</span></label>
                       <textarea id="comment" name="comment" class="comment-input" rows="5" required></textarea>
                   </div>
                   
                   <div class="form-row-math">
-                  <div style="font-weight: bold;">' . __('Perform Calculations', 'dgw') . '</div>
-                  <div><label for="math_answer"> ' . $question . ' = </label>
-                  <input id="math_answer" name="math_answer" type="text" style="margin-left:10px;"  maxlength="4" required /></div>
+                  <div style="font-weight: bold;">' . esc_html__('Perform Calculations', 'dgw') . '</div>
+                  <div><label for="math_answer"> ' . esc_html($question) . ' = </label>
+                  <input id="math_answer" name="math_answer" type="text" style="margin-left:10px;"  maxlength="4" required />
+                  <input id="math_captcha_token" name="math_captcha_token" type="hidden" value="' . esc_attr($captcha_token) . '" /></div>
                   <span id="math-check-msg" style="margin-left:10px;"></span>
                   </div>
                   ';
@@ -201,17 +178,11 @@
                 return;
             }
 
-            // 如果欄位空白 → 不允許提交
-            if (answer === "") {
-                math_ok = false;
-                $("#math-check-msg").text("").css("color", "");
-                return;
-            }
-
-            // AJAX 驗證
-            $.post("<?php echo admin_url('admin-ajax.php'); ?>", {
+            // [2026-11-26] - @author: Kelvin - Gửi kèm token HMAC stateless để kiểm tra captcha không dùng PHP Session
+            $.post("<?php echo esc_url(admin_url('admin-ajax.php')); ?>", {
                 action: "check_math_captcha",
-                answer: answer
+                answer: answer,
+                token: $("#math_captcha_token").val() || ""
             }, function(res) {
                 if (res.status === "ok") {
                     $("#math-check-msg")

@@ -45,6 +45,17 @@ abstract class BaseCustomTableModel
     }
 
     /**
+     * [2026-11-26] - @author: Kelvin - Trích xuất danh sách ID từ cả tham số đơn lẻ (id) và bulk checkbox WP_List_Table (ID[])
+     *
+     * @param array<string, mixed> $arrData
+     * @return int[]
+     */
+    protected function resolveRequestIds(array $arrData): array
+    {
+        return $this->normalizeIds($arrData['id'] ?? ($arrData['ID'] ?? null));
+    }
+
+    /**
      * [2026-11-19] - @author: Kelvin - Cập nhật hàng loạt cột trash (và tùy chọn cột khác) theo danh sách ID bằng prepared statement
      */
     protected function bulkUpdateByIds(string $table, array $columns, array $formats, $rawId): bool

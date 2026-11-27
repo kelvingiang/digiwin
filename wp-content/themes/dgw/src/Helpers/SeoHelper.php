@@ -18,10 +18,13 @@ class SeoHelper
 {
     /**
      * [18/11/2026] - Đăng ký hook SEO vào WordPress
+     * [26/11/2026] - Tăng priority filter document_title_parts lên 999 và bổ sung tương thích Rank Math / Yoast trên hosting
      */
     public static function register(): void
     {
-        add_filter('document_title_parts', [self::class, 'filterDocumentTitleParts']);
+        add_filter('document_title_parts', [self::class, 'filterDocumentTitleParts'], 999);
+        add_filter('rank_math/frontend/title', [self::class, 'filterExternalSeoTitle'], 999);
+        add_filter('wpseo_title', [self::class, 'filterExternalSeoTitle'], 999);
         add_action('wp_head', [self::class, 'renderMetaTags'], 2);
         add_action('wp_head', [self::class, 'renderNoindexMemberPage']);
         add_filter('option_blogname', [self::class, 'filterOptionBlogname']);
@@ -486,10 +489,14 @@ class SeoHelper
         if (is_home() || is_front_page()) {
             $title = $site['name'];
         } elseif (is_page()) {
-            $postId   = (int) get_queried_object_id();
-            $pageSlug = (string) (get_query_var('pagename') ?: ($postId ? get_post_field('post_name', $postId) : ''));
-            $cate     = get_query_var('cate');
-            $sp       = get_query_var('sp');
+            $postId        = (int) get_queried_object_id();
+            $pageSlug      = (string) (get_query_var('pagename') ?: ($postId ? get_post_field('post_name', $postId) : ''));
+            $cate          = get_query_var('cate') ?: (LanguageHelper::detectCurrentCategorySlug() ?? '');
+            $tag           = get_query_var('tag');
+            $sp            = get_query_var('sp');
+            $seoPageTitle  = $postId ? trim((string) get_post_meta($postId, '_seo_title', true)) : '';
+            $fallbackTitle = self::getTranslatedPageTitle($pageSlug, $postId);
+            $pageTitle     = ($seoPageTitle !== '') ? $seoPageTitle : $fallbackTitle;
 
             if (!empty($cate)) {
                 $preferredTax = self::detectCurrentModuleTaxonomy($pageSlug);
@@ -497,6 +504,17 @@ class SeoHelper
                 if ($cateObj instanceof WP_Term) {
                     $termSeo     = self::getTermSeoData($cateObj, $lang, $site, true);
                     $title       = $termSeo['title'];
+
+                    // [26/11/2026] - Nếu có thêm tag danh mục con thì ghép cùng tên cate và tên trang vào <title>
+                    if (!empty($tag)) {
+                        $tagObj = self::getCategoryByParam($tag, $preferredTax);
+                        if ($tagObj instanceof WP_Term) {
+                            $tagSeo = self::getTermSeoData($tagObj, $lang, $site, true);
+                            $title  = self::appendTitlePart($tagSeo['title'], $title);
+                        }
+                    }
+
+                    $title       = self::appendTitlePart($title, $pageTitle);
                     $description = $termSeo['description'];
                     $keywords    = $termSeo['keywords'];
                 }
@@ -508,12 +526,10 @@ class SeoHelper
                     $keywords    = trim((string) ($proArr['seo_key'] ?? '')) ?: $site['keywords'];
                 }
             } else {
-                $seoTitle      = $postId ? trim((string) get_post_meta($postId, '_seo_title', true)) : '';
-                $seoDesc       = $postId ? trim((string) get_post_meta($postId, '_seo_description', true)) : '';
-                $seoKey        = $postId ? trim((string) get_post_meta($postId, '_seo_key', true)) : '';
-                $fallbackTitle = self::getTranslatedPageTitle($pageSlug, $postId);
+                $seoDesc = $postId ? trim((string) get_post_meta($postId, '_seo_description', true)) : '';
+                $seoKey  = $postId ? trim((string) get_post_meta($postId, '_seo_key', true)) : '';
 
-                $title       = ($seoTitle !== '') ? $seoTitle : $fallbackTitle;
+                $title       = $pageTitle;
                 $description = ($seoDesc !== '') ? $seoDesc : self::getPageSeoDescription($pageSlug, $postId, $lang, $site);
                 $keywords    = ($seoKey !== '') ? $seoKey : trim($fallbackTitle . ', ' . $site['name'], ', ');
             }
@@ -525,7 +541,24 @@ class SeoHelper
             $postTitle = $postId ? trim((string) get_the_title($postId)) : '';
             $excerpt   = $postId ? self::extractCleanExcerpt($postId) : '';
 
-            $title       = ($seoTitle !== '') ? $seoTitle : $postTitle;
+            $title    = ($seoTitle !== '') ? $seoTitle : $postTitle;
+            // [26/11/2026] - Bổ sung tên category đã chuẩn hóa theo ngôn ngữ vào thẻ <title> của bài viết chi tiết
+            $postType = $postId > 0 ? (string) get_post_type($postId) : '';
+            $postTax  = $postType !== '' ? self::getPostTypeCategoryTaxonomy($postType) : null;
+            if ($postId > 0 && $postTax !== null) {
+                $terms = wp_get_object_terms($postId, $postTax);
+                if (!empty($terms) && !is_wp_error($terms) && $terms[0] instanceof WP_Term) {
+                    $termObj = $terms[0];
+                    if ($postTax !== 'category') {
+                        $translatedTerm = LanguageHelper::getTranslatedTerm($termObj, $lang, $postTax);
+                        if ($translatedTerm instanceof WP_Term) {
+                            $termObj = $translatedTerm;
+                        }
+                    }
+                    $title = self::appendTitlePart($title, trim((string) $termObj->name));
+                }
+            }
+
             $description = ($seoDesc !== '') ? $seoDesc : ($excerpt !== '' ? $excerpt : $site['description']);
             $keywords    = ($seoKey !== '') ? $seoKey : trim($postTitle . ', ' . $site['name'], ', ');
         } elseif (is_tax() || is_tag() || is_category()) {
@@ -545,6 +578,72 @@ class SeoHelper
             'site_name'    => $site['name'],
             'site_address' => $site['address'],
         ];
+    }
+
+    /**
+     * [26/11/2026] - Ánh xạ post_type sang taxonomy danh mục tương ứng để lấy tên cate cho thẻ <title>
+     */
+    private static function getPostTypeCategoryTaxonomy(string $postType): ?string
+    {
+        $map = [
+            'post'        => 'category',
+            'casestudies' => 'casestudies_category',
+            'solutions'   => 'solutions_category',
+            'resources'   => 'resources_category',
+            'active'      => 'active_category',
+            'services'    => 'services_category',
+            'industries'  => 'industries_category',
+            'joinus'      => 'joinus_category',
+            'advertising' => 'advertising_category',
+        ];
+
+        return $map[$postType] ?? null;
+    }
+
+    /**
+     * [26/11/2026] - Ghép phần tiêu đề phụ (cate/trang) vào tiêu đề chính, tránh trùng lặp chuỗi
+     */
+    private static function appendTitlePart(string $baseTitle, string $extraPart): string
+    {
+        $base  = trim($baseTitle);
+        $extra = trim($extraPart);
+
+        if ($extra === '') {
+            return $base;
+        }
+        if ($base === '') {
+            return $extra;
+        }
+        $alreadyExists = function_exists('mb_stripos')
+            ? (mb_stripos($base, $extra) !== false)
+            : (stripos($base, $extra) !== false);
+        if ($alreadyExists) {
+            return $base;
+        }
+
+        return $base . ' | ' . $extra;
+    }
+
+    /**
+     * [26/11/2026] - Đồng bộ chuỗi <title> khi hosting bật plugin SEO ngoài (Rank Math / Yoast)
+     */
+    public static function filterExternalSeoTitle($title)
+    {
+        $seo = self::getSeoContext();
+
+        if (is_home() || is_front_page()) {
+            return $seo['site_name'] !== '' ? $seo['site_name'] : $title;
+        }
+
+        if ($seo['title'] === '') {
+            return $title;
+        }
+
+        if ($seo['site_name'] !== '' && $seo['title'] !== $seo['site_name']) {
+            return $seo['title'] . ' | ' . $seo['site_name'];
+        }
+
+        return $seo['title'];
     }
 
     /**

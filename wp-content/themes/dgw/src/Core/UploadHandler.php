@@ -109,7 +109,8 @@ class UploadHandler
         $trimType  = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
         $safeName  = preg_replace('/[^A-Za-z0-9\-\_\.]/', '_', $fileName);
         $safeTitle = preg_replace('/[^A-Za-z0-9\-\_\.]/', '_', $name);
-        $cusName   = $safeTitle . '-' . $safeName;
+        // [26/11/2026] - Chuẩn hóa tên file bằng sanitize_file_name() ngay khi lưu để khớp tuyệt đối với tên lưu trong DB (đảm bảo xóa đúng file khi xóa item)
+        $cusName   = sanitize_file_name($safeTitle . '-' . $safeName);
 
         $extensions = ['jpeg', 'jpg', 'png', 'bmp', 'webp', 'avif'];
         if (!in_array($trimType, $extensions, true)) {

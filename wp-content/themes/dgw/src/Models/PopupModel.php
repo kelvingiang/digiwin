@@ -100,9 +100,10 @@ class PopupModel extends BaseCustomTableModel
         } else {
             $item = $this->getItem($editId);
             if (is_array($item)) {
+                $this->clearDimensionTransients($item);
                 foreach ($imageFieldMap as $inputKey => $dbColumn) {
                     if (isset($arrData[$inputKey]) && !empty($item[$dbColumn]) && $item[$dbColumn] !== $arrData[$inputKey]) {
-                        $this->removeImgByName((string) $item[$dbColumn]);
+                        $this->removeUnusedImgByName((string) $item[$dbColumn], [$editId]);
                     }
                 }
             }
@@ -118,11 +119,13 @@ class PopupModel extends BaseCustomTableModel
     /**
      * [18/11/2026] - Chuyển pop-up vào/ra thùng rác dùng prepared statement cho danh sách ID
      * [2026-11-19] - @author: Kelvin - Sử dụng helper bulkUpdateByIds() từ BaseCustomTableModel
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả checkbox bulk action ID[] của WP_List_Table
      */
     public function toTrash($arrData = [], $options = [])
     {
         $trash = ($options === 'trash') ? 1 : 0;
-        $this->bulkUpdateByIds($this->table, ['trash' => $trash], ['%d'], $arrData['id'] ?? null);
+        $ids   = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
+        $this->bulkUpdateByIds($this->table, ['trash' => $trash], ['%d'], $ids);
     }
 
     /**
@@ -157,19 +160,38 @@ class PopupModel extends BaseCustomTableModel
 
     /**
      * [18/11/2026] - Xóa vĩnh viễn pop-up và ảnh liên quan dùng prepared statement cho danh sách ID
+     * [2026-11-26] - @author: Kelvin - Hỗ trợ cả bulk action ID[], thu thập toàn bộ ảnh liên quan và chỉ xóa file vật lý khi không còn bản ghi nào khác dùng chung
      */
     public function toDelete($arrData = [], $options = [])
     {
-        $ids = $this->normalizeIds($arrData['id'] ?? null);
+        $ids = $this->resolveRequestIds(is_array($arrData) ? $arrData : []);
         if (empty($ids)) {
             return;
         }
 
+        $imagesToClean = [];
         foreach ($ids as $id) {
-            $this->removeImg($id);
+            $item = $this->getItem($id);
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $this->clearDimensionTransients($item);
+            foreach (['img_vn', 'img_cn', 'img_mobile_vn', 'img_mobile_cn'] as $column) {
+                if (!empty($item[$column])) {
+                    $imagesToClean[] = basename((string) $item[$column]);
+                }
+            }
         }
 
-        $this->bulkDeleteByIds($this->table, $ids);
+        $deleted = $this->bulkDeleteByIds($this->table, $ids);
+        if (!$deleted) {
+            return;
+        }
+
+        foreach (array_unique($imagesToClean) as $filename) {
+            $this->removeUnusedImgByName($filename);
+        }
     }
 
     /**
@@ -182,9 +204,58 @@ class PopupModel extends BaseCustomTableModel
             return;
         }
 
+        $itemId = absint($data['ID'] ?? $id);
         foreach (['img_vn', 'img_cn', 'img_mobile_vn', 'img_mobile_cn'] as $column) {
             if (!empty($data[$column])) {
-                $this->removeImgByName((string) $data[$column]);
+                $this->removeUnusedImgByName((string) $data[$column], $itemId > 0 ? [$itemId] : []);
+            }
+        }
+    }
+
+    /**
+     * [2026-11-26] - @author: Kelvin - Xóa file ảnh vật lý nếu không còn bản ghi pop-up nào khác tham chiếu tới tên file đó
+     *
+     * @param int[] $excludeIds
+     */
+    private function removeUnusedImgByName(string $name, array $excludeIds = []): void
+    {
+        $filename = basename($name);
+        if ($filename === '' || $filename === '.' || $filename === '..') {
+            return;
+        }
+
+        $where  = '(img_vn = %s OR img_cn = %s OR img_mobile_vn = %s OR img_mobile_cn = %s)';
+        $params = [$filename, $filename, $filename, $filename];
+
+        if (!empty($excludeIds)) {
+            $cleanExclude = array_values(array_filter(array_map('absint', $excludeIds)));
+            if (!empty($cleanExclude)) {
+                $placeholders = implode(',', array_fill(0, count($cleanExclude), '%d'));
+                $where       .= " AND ID NOT IN ({$placeholders})";
+                $params       = array_merge($params, $cleanExclude);
+            }
+        }
+
+        $sql      = $this->db->prepare("SELECT COUNT(*) FROM {$this->table} WHERE {$where}", ...$params);
+        $refCount = (int) $this->db->get_var($sql);
+
+        if ($refCount === 0) {
+            $this->removeImgByName($filename);
+        }
+    }
+
+    /**
+     * [2026-11-26] - @author: Kelvin - Xóa cache Transient kích thước ảnh của pop-up khi cập nhật hoặc xóa item
+     *
+     * @param array<string, mixed> $item
+     */
+    private function clearDimensionTransients(array $item): void
+    {
+        foreach (['vn', 'cn', 'sc'] as $langCode) {
+            $imgPc = (string) ($item['img_' . $langCode] ?? '');
+            $imgMb = (string) ($item['img_mobile_' . $langCode] ?? '');
+            if ($imgPc !== '' || $imgMb !== '') {
+                delete_transient('dgw_popup_dim_' . md5($imgPc . $imgMb));
             }
         }
     }

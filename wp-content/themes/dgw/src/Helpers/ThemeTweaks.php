@@ -20,6 +20,7 @@ class ThemeTweaks
         add_action('get_template_part_templates/template', [self::class, 'fallbackTemplatePart'], 10, 3);
         add_filter('comment_form_fields', [self::class, 'reorderCommentFormFields']);
         add_action('add_meta_boxes', [self::class, 'moveDiscussionMetabox']);
+        add_action('template_redirect', [self::class, 'preventDiviFalseNoCache'], 1);
         add_action('template_redirect', [self::class, 'disableAuthorArchives']);
         add_action('login_head', [self::class, 'renderLoginLogo']);
         add_action('wp_head', [self::class, 'renderGtmInternalUser']);
@@ -164,5 +165,24 @@ class ThemeTweaks
         $phpmailer->Debugoutput = static function ($str, $level): void {
             error_log('PHPMailer Debug: ' . $str);
         };
+    }
+
+    /**
+     * [2026-11-27] - @author: Kelvin - Gỡ chặn cache (no-cache) của Divi Builder trên mọi trang public (chỉ giữ nguyên khi đang mở Visual Builder / Preview) để bật LiteSpeed Page Cache & BFCache
+     */
+    public static function preventDiviFalseNoCache(): void
+    {
+        if (
+            is_admin()
+            || is_preview()
+            || is_customize_preview()
+            || (function_exists('et_fb_is_enabled') && et_fb_is_enabled())
+        ) {
+            return;
+        }
+
+        if (class_exists('ET_Builder_Do_Not_Cache_Page')) {
+            remove_action('template_redirect', [\ET_Builder_Do_Not_Cache_Page::instance(), 'maybe_prevent_cache'], 10);
+        }
     }
 }

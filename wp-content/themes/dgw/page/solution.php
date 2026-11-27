@@ -7,12 +7,12 @@ declare(strict_types=1);
  */
 get_header(); ?>
 
-<div class="banner">
+<!-- <div class="banner">
     <?php
     // [20/11/2026] - Chuẩn MVC: Render Hero Slider qua PostViewHelper
-    \DGW\Helpers\PostViewHelper::renderSlider();
+   // \DGW\Helpers\PostViewHelper::renderSlider();
     ?>
-</div>
+</div> -->
 
 <div class="menu-sub">
     <?php

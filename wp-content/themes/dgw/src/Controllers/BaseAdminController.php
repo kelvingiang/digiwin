@@ -124,13 +124,16 @@ abstract class BaseAdminController
 
     /**
      * [2026-11-20] - @author: Kelvin - Kiểm tra Nonce cho thao tác đơn lẻ (GET) hoặc hàng loạt (POST bulk-ID) trên WP_List_Table
+     * [2026-11-26] - @author: Kelvin - Bổ sung kiểm tra $_POST['ID'] vì checkbox mặc định của WP_List_Table dùng name="ID[]"
      */
     protected function verifyListActionNonce(string $page, string $action): void
     {
-        $nonce = isset($_REQUEST['_wpnonce']) ? sanitize_text_field(wp_unslash((string) $_REQUEST['_wpnonce'])) : '';
+        $nonce      = isset($_REQUEST['_wpnonce']) ? sanitize_text_field(wp_unslash((string) $_REQUEST['_wpnonce'])) : '';
+        $hasBulkIds = (!empty($_POST['ID']) && is_array($_POST['ID']))
+            || (!empty($_POST['id']) && is_array($_POST['id']));
 
         // Bulk action từ WP_List_Table sử dụng nonce 'bulk-ID'
-        if (!empty($_POST['id']) && is_array($_POST['id'])) {
+        if ($hasBulkIds) {
             if (!wp_verify_nonce($nonce, 'bulk-ID')) {
                 wp_die(esc_html__('Security check failed.', 'dgw'), 403);
             }

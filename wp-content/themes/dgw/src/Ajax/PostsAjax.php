@@ -5,6 +5,7 @@ namespace DGW\Ajax;
 
 use DGW\Helpers\RequestHelper;
 use DGW\Models\CustomPostModel;
+use DGW\Services\MathCaptchaService;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -12,6 +13,7 @@ if (!defined('ABSPATH')) {
 
 /**
  * [18/11/2026] - AJAX Handler tải thêm bài viết, tăng lượt xem, tăng lượt thích và kiểm tra captcha toán học
+ * [2026-11-26] - @author: Kelvin - Gỡ bỏ PHP Session toàn cục, dùng Transient rate-limit và MathCaptchaService stateless tương thích LiteSpeed Cache
  */
 class PostsAjax
 {
@@ -20,8 +22,6 @@ class PostsAjax
      */
     public static function register(): void
     {
-        add_action('init', [self::class, 'ensureAjaxSession']);
-
         $actions = [
             'load_more_posts'    => 'handleLoadMorePosts',
             'plus_one_view'      => 'handlePlusOneView',
@@ -32,16 +32,6 @@ class PostsAjax
         foreach ($actions as $action => $method) {
             add_action('wp_ajax_' . $action, [self::class, $method]);
             add_action('wp_ajax_nopriv_' . $action, [self::class, $method]);
-        }
-    }
-
-    /**
-     * [18/11/2026] - Đảm bảo session sẵn sàng cho AJAX nếu header chưa flush
-     */
-    public static function ensureAjaxSession(): void
-    {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
         }
     }
 
@@ -95,7 +85,8 @@ class PostsAjax
     }
 
     /**
-     * [25/11/2026] - Kiểm tra Nonce, tính hợp lệ bài viết (publish) và áp dụng rate-limit theo IP/Session cho lượt xem & lượt thích
+     * [25/11/2026] - Kiểm tra Nonce, tính hợp lệ bài viết (publish) và áp dụng rate-limit theo IP/Transient cho lượt xem & lượt thích
+     * [2026-11-26] - @author: Kelvin - Loại bỏ phụ thuộc $_SESSION để tránh phát sinh header no-cache
      */
     private static function validateEngagementAndCheckLimit(string $actionType, int $postId, int $ttlSeconds): bool
     {
@@ -105,14 +96,6 @@ class PostsAjax
             wp_send_json_error(['status' => 'error', 'message' => 'Invalid Post ID'], 400);
         }
 
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            $sessionBucket = 'dgw_rl_' . $actionType;
-            $lastHit       = isset($_SESSION[$sessionBucket][$postId]) ? (int) $_SESSION[$sessionBucket][$postId] : 0;
-            if ($lastHit > 0 && (time() - $lastHit) < $ttlSeconds) {
-                return true;
-            }
-        }
-
         $ipAddress    = sanitize_text_field(wp_unslash((string) ($_SERVER['REMOTE_ADDR'] ?? '')));
         $transientKey = 'dgw_rl_' . $actionType . '_' . md5($ipAddress . '|' . $postId);
         if (get_transient($transientKey) !== false) {
@@ -120,9 +103,6 @@ class PostsAjax
         }
 
         set_transient($transientKey, 1, $ttlSeconds);
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            $_SESSION['dgw_rl_' . $actionType][$postId] = time();
-        }
 
         return false;
     }
@@ -183,18 +163,14 @@ class PostsAjax
     /**
      * [18/11/2026] - Kiểm tra captcha toán học qua AJAX
      * [25/11/2026] - Chặn bypass null === null và yêu cầu dữ liệu số hợp lệ từ client/session
+     * [2026-11-26] - @author: Kelvin - Xác thực stateless qua MathCaptchaService thay vì PHP Session
      */
     public static function handleCheckMathCaptcha(): void
     {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
-        }
-
         $rawAnswer = isset($_POST['answer']) ? trim((string) wp_unslash($_POST['answer'])) : '';
-        $userAns   = ($rawAnswer !== '' && is_numeric($rawAnswer)) ? (int) $rawAnswer : null;
-        $realAns   = isset($_SESSION['comment_captcha_answer']) ? (int) $_SESSION['comment_captcha_answer'] : null;
+        $token     = isset($_POST['token']) ? sanitize_text_field(wp_unslash((string) $_POST['token'])) : '';
 
-        if ($userAns !== null && $realAns !== null && $userAns === $realAns) {
+        if (MathCaptchaService::verify($token, $rawAnswer)) {
             wp_send_json(['status' => 'ok']);
         }
 
