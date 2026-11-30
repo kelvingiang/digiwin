@@ -13,14 +13,6 @@ if (!defined('ABSPATH')) {
 class RequestHelper
 {
     /**
-     * [18/11/2026] - So sánh giảm dần theo khóa 'order'
-     */
-    public static function cmp($a, $b): int
-    {
-        return strcmp((string) ($b['order'] ?? ''), (string) ($a['order'] ?? ''));
-    }
-
-    /**
      * [18/11/2026] - Làm sạch dữ liệu request đệ quy
      */
     public static function sanitizeValue($value)
@@ -46,30 +38,6 @@ class RequestHelper
         }
 
         return self::sanitizeValue($_REQUEST[$name]);
-    }
-
-    /**
-     * [18/11/2026] - Tạo URL chuyển hướng trong trang danh sách post_type của WP-Admin
-     */
-    public static function customRedirect($location = ''): string
-    {
-        global $post_type;
-        $url = admin_url('edit.php?post_type=' . rawurlencode((string) $post_type));
-
-        if (empty($location)) {
-            return $url;
-        }
-
-        if (is_array($location)) {
-            return add_query_arg($location, $url);
-        }
-
-        $location = ltrim((string) $location, '&?');
-        if (strpos($location, '=') !== false) {
-            return $url . '&' . $location;
-        }
-
-        return $url;
     }
 
     /**

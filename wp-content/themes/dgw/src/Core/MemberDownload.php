@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace DGW\Core;
 
-use DateTimeImmutable;
 use DGW\Models\MemberDownloadModel;
+use DGW\Shortcodes\MemberShortcode;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -24,32 +24,6 @@ class MemberDownload
         add_action('wp_enqueue_scripts', [self::class, 'enqueueMemberAuthScript']);
         add_action('wp_footer', [self::class, 'renderFooterModals']);
         add_action('template_redirect', [self::class, 'controlLiteSpeedCache'], 5);
-    }
-
-    /**
-     * [18/11/2026] - Tạo mốc thời gian hết hạn sau 24 giờ chuẩn định dạng MySQL
-     */
-    public static function generateExpiryTime(): string
-    {
-        $timezone = wp_timezone();
-        $now      = new DateTimeImmutable('now', $timezone);
-        return $now->modify('+24 hours')->format('Y-m-d H:i:s');
-    }
-
-    /**
-     * [18/11/2026] - Kiểm tra token còn trong thời hạn hợp lệ hay không
-     */
-    public static function isTokenValid(string $expiryFromDb): bool
-    {
-        try {
-            $timezone    = wp_timezone();
-            $expiryTime  = new DateTimeImmutable($expiryFromDb, $timezone);
-            $currentTime = new DateTimeImmutable('now', $timezone);
-
-            return $currentTime < $expiryTime;
-        } catch (\Throwable $e) {
-            return false;
-        }
     }
 
     /**
@@ -143,15 +117,12 @@ class MemberDownload
 
     /**
      * [18/11/2026] - Nạp modal form đăng nhập và quên mật khẩu vào footer
+     * [27/11/2026] - Gọi trực tiếp MemberShortcode theo chuẩn PSR-4 thay cho hàm global wrapper
      */
     public static function renderFooterModals(): void
     {
-        if (function_exists('member_login_register_form')) {
-            echo member_login_register_form();
-        }
-        if (function_exists('member_forgot_password_form')) {
-            echo member_forgot_password_form();
-        }
+        echo MemberShortcode::loginRegisterForm();
+        echo MemberShortcode::forgotPasswordForm();
     }
 
     /**

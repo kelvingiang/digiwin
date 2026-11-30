@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace DGW\Metaboxes;
 
+use DGW\Helpers\MediaUploadHelper;
 use WP_Post;
 
 if (!defined('ABSPATH')) {
@@ -168,9 +169,10 @@ class ConfigurableMetabox
                 break;
 
             case 'download_file':
-                if (!empty($_FILES['file_upload']['name']) && function_exists('uploadFileDownLoad')) {
+                // [27/11/2026] - Gọi trực tiếp MediaUploadHelper theo chuẩn PSR-4 thay cho hàm global wrapper
+                if (!empty($_FILES['file_upload']['name'])) {
                     $oldFile = (string) get_post_meta($postId, '_download_file', true);
-                    $upload  = uploadFileDownLoad($_FILES, $oldFile);
+                    $upload  = MediaUploadHelper::uploadDownloadFile($_FILES, $oldFile);
                     if (is_string($upload) && $upload !== '') {
                         update_post_meta($postId, '_download_file', sanitize_file_name($upload));
                     }

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace DGW\Controllers;
 
+use DGW\Core\MemberDictionary;
 use DGW\Helpers\RequestHelper;
 use DGW\Models\MemberDownloadListModel;
 use DGW\Models\MemberDownloadModel;
@@ -105,11 +106,12 @@ class MemberController extends BaseAdminController
                     $departmentKey = (string) ($data->department ?? '');
                     $lang          = !empty($data->language) ? (string) $data->language : 'vn';
 
-                    $positionDictionary   = get_position_dictionary();
+                    // [27/11/2026] - Gọi trực tiếp MemberDictionary theo chuẩn PSR-4 thay cho hàm global wrapper
+                    $positionDictionary   = MemberDictionary::positions();
                     $position             = (string) ($positionDictionary[$positionKey][$lang] ?? $positionKey);
-                    $industryDictionary   = get_industry_dictionary();
+                    $industryDictionary   = MemberDictionary::industries();
                     $industry             = (string) ($industryDictionary[$industryKey][$lang] ?? $industryKey);
-                    $departmentDictionary = get_department_dictionary();
+                    $departmentDictionary = MemberDictionary::departments();
                     $department           = (string) ($departmentDictionary[$departmentKey][$lang] ?? $departmentKey);
 
                     $details = $model->get_downloaded_by_user($id) ?: [];
@@ -154,9 +156,10 @@ class MemberController extends BaseAdminController
             exit;
         }
 
-        $industryDict   = get_industry_dictionary();
-        $departmentDict = get_department_dictionary();
-        $positionDict   = get_position_dictionary();
+        // [27/11/2026] - Gọi trực tiếp MemberDictionary theo chuẩn PSR-4 thay cho hàm global wrapper
+        $industryDict   = MemberDictionary::industries();
+        $departmentDict = MemberDictionary::departments();
+        $positionDict   = MemberDictionary::positions();
 
         $headers = [
             'E-mail',

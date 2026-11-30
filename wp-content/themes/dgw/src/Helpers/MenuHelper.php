@@ -15,28 +15,6 @@ if (!defined('ABSPATH')) {
 class MenuHelper
 {
     /**
-     * [2026-11-19] - @author: Kelvin - Danh sách menu nhanh trên trang chủ (có static cache theo ngôn ngữ)
-     */
-    public static function homeList(): array
-    {
-        $lang = function_exists('dgw_get_lang') ? (string) dgw_get_lang() : 'vn';
-        static $cache = [];
-
-        if (isset($cache[$lang])) {
-            return $cache[$lang];
-        }
-
-        $cache[$lang] = [
-            'industry'   => __('Industries', 'dgw'),
-            'solution'   => __('Solutions', 'dgw'),
-            'service'    => __('Service', 'dgw'),
-            'activities' => __('Active', 'dgw'),
-        ];
-
-        return $cache[$lang];
-    }
-
-    /**
      * [2026-11-19] - @author: Kelvin - Cấu trúc menu chính dùng chung cho Desktop & Mobile (có static cache theo ngôn ngữ)
      */
     public static function mainList(): array
@@ -128,60 +106,6 @@ class MenuHelper
     }
 
     /**
-     * [2026-11-19] - @author: Kelvin - Danh sách trình độ học vấn
-     */
-    public static function educations(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('Ph.D', 'dgw'),
-                '2' => __('Master', 'dgw'),
-                '3' => __('University', 'dgw'),
-                '4' => __('Colleges', 'dgw'),
-                '5' => __('Intermediate', 'dgw'),
-                '6' => __('High School', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Danh sách số năm kinh nghiệm
-     */
-    public static function experiences(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('No experience', 'dgw'),
-                '2' => __('1-2 years', 'dgw'),
-                '3' => __('3-4 years', 'dgw'),
-                '4' => __('5-6 years', 'dgw'),
-                '5' => __('Over 7 years', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Danh sách loại hình hoạt động
-     */
-    public static function activities(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('Enterprise Visits', 'dgw'),
-                '2' => __('Lectures and Seminars', 'dgw'),
-                '3' => __('Association Activities', 'dgw'),
-                '4' => __('Customer Sharing', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
      * [2026-11-19] - @author: Kelvin - Danh sách phòng ban cho form thành viên frontend
      */
     public static function departments(): array
@@ -193,54 +117,6 @@ class MenuHelper
                 '2' => __('Consulting', 'dgw'),
                 '3' => __('Services', 'dgw'),
                 '4' => __('Integrated Planning Office', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Danh mục tài nguyên
-     */
-    public static function resources(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('Document Download', 'dgw'),
-                '2' => __('Digital Transformation Knowledge Base', 'dgw'),
-                '3' => __('Video Area', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Danh mục dịch vụ
-     */
-    public static function services(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('Course Information', 'dgw'),
-                '2' => __('Maintenance Services', 'dgw'),
-                '3' => __('Industry-University Services', 'dgw'),
-            ];
-        }
-        return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Danh sách hình thức làm việc
-     */
-    public static function workingForms(): array
-    {
-        static $cache = null;
-        if ($cache === null) {
-            $cache = [
-                '1' => __('Official employee', 'dgw'),
-                '2' => __('Part time', 'dgw'),
-                '3' => __('Internship', 'dgw'),
             ];
         }
         return $cache;
@@ -277,32 +153,5 @@ class MenuHelper
             ];
         }
         return $cache;
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Lấy tên ngành nghề theo key
-     */
-    public static function getIndustrySector(string $key): string
-    {
-        $list = self::industrySectors();
-        return $list[$key] ?? '';
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Lấy tên chức vụ theo key
-     */
-    public static function getMemberPosition(string $key): string
-    {
-        $list = self::memberPositions();
-        return $list[$key] ?? '';
-    }
-
-    /**
-     * [2026-11-19] - @author: Kelvin - Lấy tên phòng ban theo key
-     */
-    public static function getDepartmentName(string $key): string
-    {
-        $list = self::departments();
-        return $list[$key] ?? '';
     }
 }

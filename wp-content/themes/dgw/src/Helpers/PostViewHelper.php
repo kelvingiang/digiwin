@@ -107,49 +107,6 @@ class PostViewHelper
     }
 
     /**
-     * [2026-11-19] - @author: Kelvin - Chuẩn bị dữ liệu và render menu danh mục con của Case Studies qua View templates/post-cate-nav.php
-     */
-    public static function renderPostCateNav(array $param): void
-    {
-        $parentId   = isset($param['cate']) ? (int) $param['cate'] : 0;
-        $categories = get_categories([
-            'type'       => 'post',
-            'number'     => 100,
-            'taxonomy'   => 'casestudies_category',
-            'hide_empty' => 0,
-            'parent'     => $parentId,
-        ]);
-
-        if (empty($categories) || is_wp_error($categories)) {
-            return;
-        }
-
-        $lang  = function_exists('dgw_get_lang') ? (string) dgw_get_lang() : 'vn';
-        $items = [];
-
-        foreach ($categories as $term) {
-            $option = get_option('option_casestudies_category_' . $term->term_id, []);
-            $optArr = is_array($option) ? $option : [];
-            $items[$term->term_id] = [
-                'ID'    => $term->term_id,
-                'name'  => $optArr['cate_' . $lang] ?? $term->name,
-                'order' => $optArr['cate_order'] ?? 0,
-            ];
-        }
-
-        if (empty($items)) {
-            return;
-        }
-
-        get_template_part('templates/post-cate-nav', null, [
-            'items'       => $items,
-            'current_tag' => isset($param['tag']) ? (string) $param['tag'] : '',
-            'pagename'    => isset($param['pagename']) ? (string) $param['pagename'] : '',
-            'cate_val'    => isset($param['cate']) ? (string) $param['cate'] : '',
-        ]);
-    }
-
-    /**
      * [2026-11-19] - @author: Kelvin - Render ảnh đại diện banner của trang
      */
     public static function renderPageImage(int $postId): void
@@ -411,40 +368,9 @@ class PostViewHelper
         ]);
     }
 
-    /**
-     * [2026-11-19] - @author: Kelvin - Chuẩn bị dữ liệu và render menu sidebar qua templates/menu-side.php
-     */
-    public static function renderMenuSide(string $taxonomy, string $page): void
-    {
-        global $wp;
-        $param       = is_array($wp->query_vars ?? null) ? $wp->query_vars : [];
-        $currentCate = isset($param['cate']) ? (string) $param['cate'] : '';
-        $currentTag  = isset($param['tag']) ? (string) $param['tag'] : '';
-
-        $parents = CategoryModel::getAllCategories($taxonomy, 0, $page);
-        foreach ($parents as $index => $parentItem) {
-            $parentId                  = (int) ($parentItem['ID'] ?? 0);
-            $parents[$index]['children'] = $parentId > 0
-                ? CategoryModel::getAllCategories($taxonomy, $parentId, $page)
-                : [];
-        }
-
-        get_template_part('templates/menu-side', null, [
-            'items'        => $parents,
-            'current_cate' => $currentCate,
-            'current_tag'  => $currentTag,
-        ]);
-    }
-
     public static function getAtHome(string $postType, int $postCount): WP_Query
     {
         return CustomPostModel::get_posts_at_home($postType, $postCount);
-    }
-
-    // [26/11/2026] - Truyền thêm $taxonomy tùy chọn xuống CustomPostModel::get_posts_cate_at_home()
-    public static function getCateAtHome(string $postType, string $cateSlug, int $postCount, string $taxonomy = 'resources_category'): WP_Query
-    {
-        return CustomPostModel::get_posts_cate_at_home($postType, $cateSlug, $postCount, $taxonomy);
     }
 
     public static function getAtSideCate(string $postType, int $postCount, string $taxonomy, $cate): WP_Query

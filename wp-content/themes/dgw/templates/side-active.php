@@ -15,7 +15,8 @@ $transientKey = 'dgw_side_active_tabs_' . $currentLang;
 $sideTabData  = get_transient($transientKey);
 
 if (!is_array($sideTabData)) {
-    $categories  = getAllCategories('active_category', 0, 'actives');
+    // [27/11/2026] - Gọi trực tiếp CategoryModel::getAllCategories() theo chuẩn MVC thay cho wrapper getAllCategories() đã xóa
+    $categories  = \DGW\Models\CategoryModel::getAllCategories('active_category', 0, 'actives');
     $sideTabData = [];
 
     if (is_array($categories)) {

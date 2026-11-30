@@ -6,6 +6,8 @@ namespace DGW\Ajax;
 use DGW\Core\MemberDownload;
 use DGW\Helpers\RequestHelper;
 use DGW\Models\MemberDownloadModel;
+use DGW\Services\GoogleSheetsService;
+use DGW\Services\LarkService;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -251,9 +253,10 @@ class MemberAuthAjax
                 ],
             ];
 
-            $syncResult = sync_to_google_sheets($dataForSheet);
+            // [27/11/2026] - Gọi trực tiếp Service PSR-4 thay cho hàm global wrapper
+            $syncResult = GoogleSheetsService::sync($dataForSheet);
             if ($syncResult) {
-                sendNotificationToLark('New member registration successful on ' . date('d-M-y') . ' at ' . date('H:i:s'));
+                LarkService::send('New member registration successful on ' . date('d-M-y') . ' at ' . date('H:i:s'));
             }
 
             $fromEmail = get_option('admin_email');

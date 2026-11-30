@@ -13,42 +13,6 @@ if (!defined('ABSPATH')) {
 class UploadHandler
 {
     /**
-     * [18/11/2026] - Upload file ảnh vào thư mục DIR_IMAGES
-     */
-    public static function uploadFile($name, $file)
-    {
-        if (!empty($file['name'])) {
-            $errors    = [];
-            $fileSize  = $file['size'];
-            $fileTmp   = $file['tmp_name'];
-            $fileTrim  = explode('.', $file['name']);
-            $trimType  = strtolower($fileTrim[1] ?? '');
-            $cusName   = $name . '.' . $trimType;
-            $allowed   = ['jpeg', 'jpg', 'png', 'bmp', 'webp', 'avif'];
-
-            if (!in_array($trimType, $allowed, true)) {
-                $errors[] = '上傳照片檔案是 JPEG, PNG, BMP.';
-            }
-            if ($fileSize > 2097152) {
-                $errors[] = '上傳檔案容量不可大於 2 MB';
-            }
-
-            $path = DIR_IMAGES;
-            if (empty($errors)) {
-                if (is_file($path . $name)) {
-                    unlink($path . $name);
-                }
-                move_uploaded_file($fileTmp, $path . $cusName);
-                return $cusName;
-            }
-
-            return $errors;
-        }
-
-        return null;
-    }
-
-    /**
      * [18/11/2026] - Upload file ảnh logo vào thư mục DIR_IMAGES/logo
      */
     public static function uploadLogo($name, $file)

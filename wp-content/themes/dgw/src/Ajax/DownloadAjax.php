@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace DGW\Ajax;
 
 use DGW\Core\MemberDownload;
+use DGW\Services\GoogleSheetsService;
+use DGW\Services\LarkService;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -32,11 +34,12 @@ class DownloadAjax
      */
     public static function handleAsyncSync(array $sheetData, string $larkMessage, string $logContext = ''): void
     {
-        $syncResult = sync_to_google_sheets($sheetData);
+        // [27/11/2026] - Gọi trực tiếp Service PSR-4 thay cho hàm global wrapper
+        $syncResult = GoogleSheetsService::sync($sheetData);
 
         if ($syncResult) {
             if ($larkMessage !== '') {
-                sendNotificationToLark($larkMessage);
+                LarkService::send($larkMessage);
             }
         } else {
             error_log('Async External Sync Error' . ($logContext !== '' ? " ({$logContext})" : '') . ': Đồng bộ Google Sheets thất bại.');
