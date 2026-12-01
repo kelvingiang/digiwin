@@ -118,7 +118,7 @@ $dgw_footer_part_rendered = true;
                            ],
                            [
                                'label' => __('Smart Warehouse (WMS)', 'dgw'),
-                               'vn'    => home_url('/solutions/cate/manufacture_cn/he-thong-logistics-thong-minh/'),
+                               'vn'    => home_url('/solutions/cate/manufacture_vn/he-thong-logistics-thong-minh/'),
                                'cn'    => home_url('/solutions/cate/manufacture_cn/數智工廠整合方案/#WMS'),
                            ],
                            [
