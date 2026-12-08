@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: DGW\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-06 02:50+0000\n"
-"PO-Revision-Date: 2026-11-03 08:24+0000\n"
+"PO-Revision-Date: 2026-12-08 04:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: 繁體中文\n"
 "Language: zh_TW\n"
@@ -24,6 +24,12 @@ msgstr ""
 #, php-format
 msgid "%s Return to "
 msgstr ""
+
+msgid "-- All Languages --"
+msgstr "-- 所有語言 --"
+
+msgid "-- Do not link (Create new group) --"
+msgstr "-- 不建立關聯（建立新分組）--"
 
 #: comments.php:11
 msgid "1 comment"
@@ -84,6 +90,9 @@ msgstr ""
 msgid "Activities"
 msgstr "活動快訊"
 
+msgid "Activities Category"
+msgstr "活動分類"
+
 #: controller/controller-active.php:38 controller/controller-active.php:40
 #: controller/controller-case-studies.php:38
 #: controller/controller-case-studies.php:40
@@ -117,6 +126,9 @@ msgstr "新增項目"
 msgid "Add New"
 msgstr "新增項目"
 
+msgid "Add New Category"
+msgstr "新增分類"
+
 #: inc/code/code-add-media.php:10
 msgid "Add Product Images"
 msgstr ""
@@ -124,6 +136,9 @@ msgstr ""
 #: page/about.php:43 view/view-information.php:74 view/view-information.php:128
 msgid "Address"
 msgstr "地址"
+
+msgid "Advertising Category"
+msgstr "廣告分類"
 
 #: metabox/metabox-solution.php:42
 msgid "Advisory Services"
@@ -133,6 +148,9 @@ msgstr ""
 #: model/model-logo.php:149 model/model-popup.php:152
 msgid "All"
 msgstr "全部"
+
+msgid "All Categories"
+msgstr "所有分類"
 
 #: controller/controller-active.php:41
 #: controller/controller-case-studies.php:41
@@ -211,6 +229,9 @@ msgstr ""
 msgid "Case Studies"
 msgstr "成功案例"
 
+msgid "Case Studies Category"
+msgstr "成功案例分類"
+
 #: page/case.php:12 templates/side-cases.php:2
 msgid "cases"
 msgstr "成功案例"
@@ -247,6 +268,9 @@ msgstr ""
 msgid "Category"
 msgstr "分類"
 
+msgid "Category Name"
+msgstr "分類名稱"
+
 #: inc/front/front-menu.php:107
 msgid "CEO"
 msgstr "CEO"
@@ -273,6 +297,9 @@ msgstr "化學品"
 #: view/view-information.php:96 view/view-information.php:107
 msgid "Chinese"
 msgstr "中文"
+
+msgid "Chinese (CN)"
+msgstr "繁體中文 (CN)"
 
 #: view/form-pop-up.php:159
 msgid "Chinese Horizontal Image (CN)"
@@ -344,6 +371,9 @@ msgstr "確定密碼"
 msgid "Consultant"
 msgstr "顧問"
 
+msgid "Contact Language"
+msgstr "語言"
+
 #: model/model-download.php:63
 msgid "Contact Number"
 msgstr "聯絡電話"
@@ -377,6 +407,9 @@ msgstr "建立日期"
 
 msgid "Create your Digiwin member account to access resources"
 msgstr "建立您的鼎捷會員帳號以獲取資源"
+
+msgid "Current linked translations:"
+msgstr "目前關聯的翻譯："
 
 #: page/member.php:83
 msgid "Current Password"
@@ -441,6 +474,9 @@ msgstr "經理"
 msgid "Discuss"
 msgstr "留言討論"
 
+msgid "Display Order"
+msgstr "顯示順序"
+
 #: page/partner.php:13
 msgid "distribution"
 msgstr "經銷合作"
@@ -503,6 +539,9 @@ msgstr "E-mail"
 msgid "Edit"
 msgstr "修改"
 
+msgid "Edit Category"
+msgstr "編輯分類"
+
 #: inc/front/front-menu.php:145
 msgid "Electronic Parts"
 msgstr "電子零件"
@@ -530,6 +569,11 @@ msgstr "電子零件"
 #: inc/admin/admin-add-post-taxonomy-field.php:109
 msgid "English"
 msgstr "英文"
+
+msgid ""
+"Enter the shared group ID, or select the corresponding term below to link "
+"automatically."
+msgstr "輸入共享分組 ID，或在下方選擇對應分類以自動關聯。"
 
 #: inc/shortcode/shortcode-member.php:14
 msgid "Enter your email address to reset your password"
@@ -640,6 +684,9 @@ msgstr "進出口"
 msgid "Industries"
 msgstr "行業應用"
 
+msgid "Industries Category"
+msgstr "行業分類"
+
 #: page/member.php:144 inc/front/front-core.php:128
 msgid "Industry"
 msgstr "行業"
@@ -690,6 +737,9 @@ msgstr "招募員工"
 #: page/join.php:2
 msgid "Join Digiwin Page"
 msgstr ""
+
+msgid "Join Us Category"
+msgstr "招募分類"
 
 #: metabox/metabox-seo.php:46
 msgid "Key SEO"
@@ -832,6 +882,9 @@ msgstr ""
 msgid "Name"
 msgstr "名稱"
 
+msgid "New Category Name"
+msgstr "新分類名稱"
+
 msgid "New message"
 msgstr ""
 
@@ -895,6 +948,12 @@ msgstr "在新分頁開啟"
 msgid "Operating"
 msgstr "永續經營"
 
+msgid "Or link translation with Term:"
+msgstr "或與分類建立翻譯關聯："
+
+msgid "Order"
+msgstr "順序"
+
 #: inc/front/front-menu.php:160 inc/front/front-menu.php:195
 msgid "Other"
 msgstr "其他"
@@ -906,6 +965,12 @@ msgstr "其他製造"
 #: inc/front/front-menu.php:150
 msgid "Packaging"
 msgstr "包裝"
+
+msgid "Parent Category"
+msgstr "父級分類"
+
+msgid "Parent Category:"
+msgstr "父級分類："
 
 #: taxonomy/tag-advertising.php:30 taxonomy/tag-advertising.php:31
 #: taxonomy/tag-casestudies.php:30 taxonomy/tag-casestudies.php:31
@@ -967,6 +1032,9 @@ msgstr "職位"
 
 msgid "Post Title"
 msgstr "貼文標題"
+
+msgid "Posts"
+msgstr "文章數量"
 
 #: inc/front/front-menu.php:106
 msgid "President"
@@ -1086,6 +1154,9 @@ msgstr ""
 msgid "Resources"
 msgstr "有料資源"
 
+msgid "Resources Category"
+msgstr "資料分類"
+
 #. Name of the template
 #: page/resource.php:2
 msgid "Resources Page"
@@ -1154,6 +1225,9 @@ msgstr "選擇行業"
 msgid "Select Position"
 msgstr "選擇職位"
 
+msgid "Select the language this term represents."
+msgstr "選擇此分類所代表的語言。"
+
 #: page/activate-member.php:124
 msgid "Server connection error"
 msgstr "伺服器連線錯誤"
@@ -1177,6 +1251,9 @@ msgstr ""
 #: inc/front/front-menu.php:158
 msgid "Services"
 msgstr "客戶服務"
+
+msgid "Services Category"
+msgstr "服務分類"
 
 #. Name of the template
 #: page/service.php:2
@@ -1287,6 +1364,9 @@ msgstr "產品方案"
 msgid "Solutions & Industries"
 msgstr "解決方案與產業"
 
+msgid "Solutions Category"
+msgstr "解決方案分類"
+
 #. Name of the template
 #: page/solution.php:2
 msgid "Solutions Page"
@@ -1337,9 +1417,15 @@ msgstr "稅號"
 msgid "Team Leader"
 msgstr "組長"
 
+msgid "Term Language"
+msgstr "分類語言"
+
 #: templates/footer.php:244
 msgid "Terms of Use"
 msgstr "使用條款"
+
+msgid "Terms with the same ID will be linked together as translations."
+msgstr "具有相同 ID 的分類將作為翻譯互相關聯。"
 
 #: inc/front/front-menu.php:148
 msgid "Textiles and Garments"
@@ -1402,6 +1488,12 @@ msgstr "商標"
 msgid "translate Page"
 msgstr ""
 
+msgid "Translation Group"
+msgstr "翻譯分組"
+
+msgid "Translation Group ID"
+msgstr "翻譯分組 ID"
+
 #: model/bk_model-member.php:149 model/bk_model-member.php:163
 #: model/bk_model-member.php:188 model/model-download.php:231
 #: model/model-download.php:246 model/model-download.php:271
@@ -1420,6 +1512,9 @@ msgstr "回收桶"
 #: taxonomy/taxonomy-solution.php:104
 msgid "Update"
 msgstr ""
+
+msgid "Update Category"
+msgstr "更新分類"
 
 msgid "Update your company profile and contact details"
 msgstr "更新您的公司資料與聯絡資訊"
@@ -1461,6 +1556,9 @@ msgstr "看片數據"
 #: inc/admin/admin-add-post-taxonomy-field.php:108
 msgid "Vietnamese"
 msgstr "越文"
+
+msgid "Vietnamese (VN)"
+msgstr "越南語 (VN)"
 
 #: view/form-pop-up.php:187
 msgid "Vietnamese Horizontal Image (VN)"
@@ -1534,96 +1632,3 @@ msgstr "越南鼎捷 Zalo OA"
 #: templates/home-popup.php:78
 msgid "Đóng thông báo"
 msgstr ""
-
-msgid "Services Category"
-msgstr "服務分類"
-
-msgid "Solutions Category"
-msgstr "解決方案分類"
-
-msgid "All Categories"
-msgstr "所有分類"
-
-msgid "Parent Category"
-msgstr "父級分類"
-
-msgid "Parent Category:"
-msgstr "父級分類："
-
-msgid "Edit Category"
-msgstr "編輯分類"
-
-msgid "Update Category"
-msgstr "更新分類"
-
-msgid "Add New Category"
-msgstr "新增分類"
-
-msgid "New Category Name"
-msgstr "新分類名稱"
-
-msgid "Term Language"
-msgstr "分類語言"
-
-msgid "Chinese (CN)"
-msgstr "繁體中文 (CN)"
-
-msgid "Vietnamese (VN)"
-msgstr "越南語 (VN)"
-
-msgid "Select the language this term represents."
-msgstr "選擇此分類所代表的語言。"
-
-msgid "Translation Group ID"
-msgstr "翻譯分組 ID"
-
-msgid "Enter the shared group ID, or select the corresponding term below to link automatically."
-msgstr "輸入共享分組 ID，或在下方選擇對應分類以自動關聯。"
-
-msgid "Or link translation with Term:"
-msgstr "或與分類建立翻譯關聯："
-
-msgid "-- Do not link (Create new group) --"
-msgstr "-- 不建立關聯（建立新分組）--"
-
-msgid "Display Order"
-msgstr "顯示順序"
-
-msgid "Terms with the same ID will be linked together as translations."
-msgstr "具有相同 ID 的分類將作為翻譯互相關聯。"
-
-msgid "Current linked translations:"
-msgstr "目前關聯的翻譯："
-
-msgid "Category Name"
-msgstr "分類名稱"
-
-msgid "Translation Group"
-msgstr "翻譯分組"
-
-msgid "Order"
-msgstr "順序"
-
-msgid "Posts"
-msgstr "文章數量"
-
-msgid "-- All Languages --"
-msgstr "-- 所有語言 --"
-
-msgid "Activities Category"
-msgstr "活動分類"
-
-msgid "Resources Category"
-msgstr "資料分類"
-
-msgid "Case Studies Category"
-msgstr "成功案例分類"
-
-msgid "Advertising Category"
-msgstr "廣告分類"
-
-msgid "Industries Category"
-msgstr "行業分類"
-
-msgid "Join Us Category"
-msgstr "招募分類"

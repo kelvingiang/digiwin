@@ -40,6 +40,7 @@ class MemberDownloadListModel extends BaseListTableModel
             'member_name'           => __('Full Name', 'dgw'),
             'member_company'        => __('Company Name', 'dgw'),
             'member_phone'          => __('Contact Number', 'dgw'),
+            'member_language'       => __('Contact Language', 'dgw'), 
             'member_download_count' => __('Download Count', 'dgw'),
             'member_view_count'     => __('View Count', 'dgw'),
             'create_date'           => __('Create Date', 'dgw'),
@@ -157,6 +158,11 @@ class MemberDownloadListModel extends BaseListTableModel
     /**
      * [2026-11-19] - @author: Kelvin - Render số điện thoại với Late Escaping
      */
+    public function column_member_language($item): string
+    {
+        return esc_html((string) ($item['language'] ?? ''));
+    }
+
     public function column_member_phone($item): string
     {
         return esc_html((string) ($item['phone'] ?? ''));

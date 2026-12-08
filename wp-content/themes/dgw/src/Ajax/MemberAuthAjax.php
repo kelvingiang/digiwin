@@ -249,6 +249,7 @@ class MemberAuthAjax
                     "'" . $registrationData['tax'],
                     $industryLabel,
                     $departmentLabel,
+                    $registrationData['language'],
                     date('d-M-y H:i:s'),
                 ],
             ];
