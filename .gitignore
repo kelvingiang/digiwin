@@ -80,3 +80,11 @@ google-credentials.json
 .DS_Store?
 .vscode/
 *.code-workspace
+
+# Bỏ qua toàn bộ file báo cáo cá nhân
+BAO_CAO_*.md
+BAO_CAO_*.xlsx
+
+# Bỏ qua toàn bộ file log và file nén backup
+*.log
+*.zip
